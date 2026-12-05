@@ -56,9 +56,18 @@ class Hooks(unittest.TestCase):
         create = method(self.src, 'protected void onCreate(')
         self.assertLess(create.index('build();'), create.index('PagePlace.restore(saved, pageScroll())'))
 
+    def test_home_under_a_game_page(self):
+        # issue #1833: a game's page is built in Home's place, and Back builds Home anew in a new ScrollView, at its top
+        open_ = method(self.src, 'void gameSettings(Game g)')
+        self.assertLess(open_.index('if (onHome()) homePlace = dev.peanuts.ui.PagePlace.scroll(pageScroll())'), open_.index('settingsGame = g;'), 'taken while Home still shows')
+        back = method(self.src, 'private void page(boolean settings)')
+        self.assertLess(back.index('build();'), back.index('if (!settings && homePlace != null) homePlace.restore(pageScroll()); homePlace = null;'), 'put back once Home is built again')
+        place = (UI / 'PagePlace.java').read_text(encoding='utf-8')
+        self.assertIn('public static PagePlace scroll(ScrollView s) { return s == null ? null : new PagePlace(s.getScrollY(), null, -1, -1); }', place, "no row: Home's focus is Library's")
+
     def test_hooks_marked(self):
-        lines = [l for l in self.src.splitlines() if 'PagePlace' in l or 'place.restore(' in l]
-        self.assertEqual(len(lines), 6, lines)
+        lines = [l for l in self.src.splitlines() if 'PagePlace' in l or 'place.restore(' in l or 'homePlace' in l]
+        self.assertEqual(len(lines), 9, lines)
         for l in lines:
             self.assertIn('// PEANUTS', l, l)
 

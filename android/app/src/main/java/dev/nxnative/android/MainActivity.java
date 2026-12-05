@@ -103,6 +103,8 @@ public final class MainActivity extends Activity {
         if (resumed) { onResumeViews(); if (onHome()) Ondevice.resume(this); }
     }
 
+    private dev.peanuts.ui.PagePlace homePlace;   // PEANUTS: Home's scroll position under a game's page (gameSettings), put back by page(false)
+
     /** Home shows (not Settings, not a game's settings page) */
     private boolean onHome() { return !settingsPage && settingsGame == null; }
 
@@ -130,11 +132,13 @@ public final class MainActivity extends Activity {
         settingsGame = null;
         if (settings) Ondevice.pause(this);   // its card is on Home only: no updates while Settings shows
         build();
+        if (!settings && homePlace != null) homePlace.restore(pageScroll()); homePlace = null;   // PEANUTS: Home back where it was when the game's page opened (dev.peanuts.ui.PagePlace)
         if (resumed) { onResumeViews(); if (!settings) Ondevice.resume(this); }
     }
 
     /** A game's settings page (a tap on its tile, GameSettings): a full page in place of Home; Back returns to Home */
     void gameSettings(Game g) {
+        if (onHome()) homePlace = dev.peanuts.ui.PagePlace.scroll(pageScroll());   // PEANUTS: where Home is, for Back from the game's page (dev.peanuts.ui.PagePlace)
         advancedOpen = false;
         settingsGame = g;
         settingsPage = false;

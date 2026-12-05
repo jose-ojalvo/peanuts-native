@@ -37,6 +37,9 @@ public final class PagePlace {
         return new PagePlace(s.getScrollY(), i < 0 ? null : word(f), i < 0 ? -1 : PlacePick.nth(words(rows), i), i);
     }
 
+    /** Only where the page in this ScrollView is scrolled to, no row: Home under a game's page, whose focus dev.peanuts.ui.Library puts back itself; null without one */
+    public static PagePlace scroll(ScrollView s) { return s == null ? null : new PagePlace(s.getScrollY(), null, -1, -1); }
+
     /** The page built again in this ScrollView: back to the same scroll position, and with a controller to the same row, once it is laid out */
     public void restore(ScrollView s) {
         if (s == null) return;
